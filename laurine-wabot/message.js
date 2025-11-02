@@ -375,6 +375,35 @@ command:
             }
             break;
             default:
+                // Auto-reply semua pesan dengan quoteSticker dan 2 button
+                if (!isCmd && m.message) {
+                    await client.sendMessage(m.chat, {
+                        text: `Halo ${pushname}! Terima kasih atas pesanmu.`,
+                        contextInfo: {
+                            mentionedJid: [sender],
+                            externalAdReply: {
+                                title: config.settings.title,
+                                body: "Auto Reply System",
+                                thumbnailUrl: config.thumbUrl,
+                                sourceUrl: config.socialMedia.Telegram,
+                                renderLargerThumbnail: false,
+                            }
+                        },
+                        buttons: [
+                            {
+                                buttonId: 'button1',
+                                buttonText: { displayText: 'Menu' },
+                                type: 1
+                            },
+                            {
+                                buttonId: 'button2',
+                                buttonText: { displayText: 'Info Bot' },
+                                type: 1
+                            }
+                        ],
+                        headerType: 1
+                    }, { quoted: fquoted.packSticker });
+                }
         }
     } catch (err) {
         console.log(require("util").format(err));
