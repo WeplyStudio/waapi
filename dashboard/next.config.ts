@@ -1,8 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   reactCompiler: true,
+  allowedDevOrigins: process.env.REPLIT_DEV_DOMAIN ? [process.env.REPLIT_DEV_DOMAIN] : ["*"],
+  webpack: (config: any) => {
+    config.resolve.fallback = { fs: false, path: false };
+    return config;
+  },
 };
 
 export default nextConfig;

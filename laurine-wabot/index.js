@@ -68,7 +68,7 @@ const clientstart = async() => {
             stream: 'store' 
         })
     });
-	const { state, saveCreds } = await useMultiFileAuthState(`./${config().session}`)
+        const { state, saveCreds } = await useMultiFileAuthState(`./${config().session}`)
     const { version, isLatest } = await fetchLatestBaileysVersion();
     const client = makeWASocket({
         logger: pino({ level: "silent" }),
@@ -444,7 +444,20 @@ const clientstart = async() => {
     
 }
 
-clientstart()
+clientstart().then(() => {
+    // Start API server after bot is ready
+    const apiServer = require('./api-server');
+    apiServer.startApiServer(3001);
+    apiServer.setPairingCallback(async (phoneNumber) => {
+        if (globalClient) {
+            return await globalClient.requestPairingCode(phoneNumber);
+        }
+        throw new Error('Bot not ready');
+    });
+    if (globalClient && globalClient.user) {
+        apiServer.registerDevice(globalClient.user.id);
+    }
+});
 
 module.exports = { getClient: () => globalClient };
 

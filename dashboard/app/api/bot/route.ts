@@ -3,8 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import path from 'path';
 import fs from 'fs';
 
-// Simpan referensi ke bot client
-let botClient: any = null;
+const BOT_API_URL = 'http://localhost:3001';
 
 export async function POST(req: NextRequest) {
   try {
@@ -12,13 +11,19 @@ export async function POST(req: NextRequest) {
     const { action, phoneNumber, command } = body;
 
     if (action === 'pair') {
-      // Langsung request pairing dari bot
-      if (!botClient) {
-        return NextResponse.json({ error: 'Bot not initialized' }, { status: 503 });
+      // Call bot API server for pairing
+      const response = await fetch(`${BOT_API_URL}/api/pair`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phoneNumber })
+      });
+      
+      if (!response.ok) {
+        return NextResponse.json({ error: 'Bot not ready' }, { status: 503 });
       }
       
-      const code = await botClient.requestPairingCode(phoneNumber);
-      return NextResponse.json({ code, success: true });
+      const data = await response.json();
+      return NextResponse.json(data);
     }
 
     if (action === 'createCommand') {
@@ -62,10 +67,19 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === 'getStatus') {
-      return NextResponse.json({
-        connected: botClient !== null,
-        botNumber: botClient?.user?.id || null
-      });
+      try {
+        const response = await fetch(`${BOT_API_URL}/api/status`);
+        const data = await response.json();
+        return NextResponse.json({
+          connected: data.connected,
+          botNumber: data.devices?.[0] || null
+        });
+      } catch (error) {
+        return NextResponse.json({
+          connected: false,
+          botNumber: null
+        });
+      }
     }
 
     return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
@@ -76,13 +90,17 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
-  return NextResponse.json({
-    connected: botClient !== null,
-    status: 'running'
-  });
-}
-
-// Export function untuk set bot client dari bot instance
-export function setBotClient(client: any) {
-  botClient = client;
+  try {
+    const response = await fetch(`${BOT_API_URL}/api/status`);
+    const data = await response.json();
+    return NextResponse.json({
+      connected: data.connected,
+      status: 'running'
+    });
+  } catch (error) {
+    return NextResponse.json({
+      connected: false,
+      status: 'error'
+    });
+  }
 }

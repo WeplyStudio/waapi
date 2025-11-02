@@ -9,7 +9,7 @@ channel = "stable-24_05"
 expertMode = true
 
 [workflows]
-runButton = "Start Bot & Dashboard"
+runButton = "Project"
 
 [[workflows.workflow]]
 name = "Start Bot & Dashboard"
@@ -24,6 +24,35 @@ args = "cd laurine-wabot && node index.js"
 task = "shell.exec"
 args = "cd dashboard && npm run dev"
 
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "dashboard"
+
+[[workflows.workflow]]
+name = "dashboard"
+author = "agent"
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash start-all.sh"
+waitForPort = 5000
+
 [[ports]]
 localPort = 3000
+externalPort = 80
+
+[[ports]]
+localPort = 3001
+externalPort = 3001
+
+[[ports]]
+localPort = 5000
 externalPort = 80
