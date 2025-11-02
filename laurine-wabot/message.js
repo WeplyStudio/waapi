@@ -157,9 +157,6 @@ module.exports = client = async (client, m, chatUpdate, store) => {
 
         for (let plugin of plugins) {
             if (plugin.command.find(e => e == command.toLowerCase())) {
-                if (plugin.isBot && !isBot) {
-                    return
-                }
                 
                 if (plugin.private && !plug.isPrivate) {
                     return m.reply(config.message.private);
@@ -174,7 +171,6 @@ module.exports = client = async (client, m, chatUpdate, store) => {
 
         switch (command) {
             case "menu":{
-                if (!isBot) return
                 const totalMem = os.totalmem();
                 const freeMem = os.freemem();
                 const usedMem = totalMem - freeMem;
@@ -284,7 +280,6 @@ command:
             }
             break;
             case "get":{
-                if (!isBot) return
                 if (!/^https?:\/\//.test(text)) return reply(`*ex:* ${prefix + command} https://itsjason.my.id`);
                 const ajg = await fetch(text);
                 await reaction(m.chat, "⚡")
@@ -325,7 +320,6 @@ command:
             }
             break
             case "insp": {
-                if (!isBot) return
                 if (!text && !m.quoted) return reply(`*reply:* ${prefix + command}`);
                 let quotedType = m.quoted?.mtype || '';
                 let penis = JSON.stringify({ [quotedType]: m.quoted }, null, 2);
@@ -339,7 +333,6 @@ command:
             }
             break
             case 'tagall':{
-                if (!isBot) return
                 const textMessage = args.join(" ") || "nothing";
                 let teks = `tagall message :\n> *${textMessage}*\n\n`;
                 const groupMetadata = await client.groupMetadata(m.chat);
@@ -355,7 +348,6 @@ command:
             }
             break
             case "exec": {
-                if (!isBot) return;
                 if (!budy.startsWith(".exec")) return;
                 
                 const { exec } = require("child_process");
@@ -368,7 +360,6 @@ command:
             }
             break;
             case "eval": {
-                if (!isBot) return;
                 if (!budy.startsWith(".eval")) return;
                 
                 const args = budy.trim().split(' ').slice(1).join(' ');
