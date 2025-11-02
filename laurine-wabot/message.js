@@ -375,34 +375,39 @@ command:
             }
             break;
             default:
-                // Auto-reply semua pesan dengan quoteSticker dan 2 button
+                // Auto-reply semua pesan dengan quoteSticker dan 2 URL button
                 // Tambahkan kondisi untuk tidak membalas pesan dari bot sendiri
                 if (!isCmd && m.message && !m.key.fromMe && !isBot) {
+                    const autoReplyText = `Halo ${pushname}! 👋
+
+Saya sedang sibuk dan agak malas membuka WhatsApp, jadi menggunakan bot untuk membalas pesan.
+
+⚠️ *PERHATIAN:*
+• Mohon *bersabar* menunggu balasan saya
+• Jangan *SPAM* pesan
+• Jangan *TELEPON* saya
+
+Jika melanggar aturan di atas, nomor kamu akan *DIBLOKIR* otomatis! 🚫`;
+
                     await client.sendMessage(m.chat, {
-                        text: `Halo ${pushname}! Terima kasih atas pesanmu.`,
-                        contextInfo: {
-                            mentionedJid: [sender],
-                            externalAdReply: {
-                                title: config.settings.title,
-                                body: "Auto Reply System",
-                                thumbnailUrl: config.thumbUrl,
-                                sourceUrl: config.socialMedia.Telegram,
-                                renderLargerThumbnail: false,
-                            }
-                        },
-                        buttons: [
+                        text: autoReplyText,
+                        footer: "itsjayss whatsapp bot",
+                        templateButtons: [
                             {
-                                buttonId: 'button1',
-                                buttonText: { displayText: 'Menu' },
-                                type: 1
+                                index: 1,
+                                urlButton: {
+                                    displayText: '🌐 Visit My Website',
+                                    url: 'https://itsjason.my.id'
+                                }
                             },
                             {
-                                buttonId: 'button2',
-                                buttonText: { displayText: 'Info Bot' },
-                                type: 1
+                                index: 2,
+                                urlButton: {
+                                    displayText: '📱 Instagram',
+                                    url: 'https://instagram.com/jasonn.doc'
+                                }
                             }
-                        ],
-                        headerType: 1
+                        ]
                     }, { quoted: fquoted.packSticker });
                 }
         }
