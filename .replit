@@ -23,3 +23,7 @@ args = "cd laurine-wabot && node index.js"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "cd dashboard && npm run dev"
+
+[[ports]]
+localPort = 3000
+externalPort = 80
