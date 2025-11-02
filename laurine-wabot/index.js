@@ -58,6 +58,8 @@ const question = (text) => {
     });
 }
 
+const apiServer = require('./api-server');
+
 const clientstart = async() => {
     const store = makeInMemoryStore({
         logger: pino().child({ 
@@ -73,6 +75,13 @@ const clientstart = async() => {
         auth: state,
         browser: ["Ubuntu", "Chrome", "20.0.00"]
     });
+    
+    // Setup API callback untuk pairing
+    apiServer.setPairingCallback(async (phoneNumber) => {
+        const code = await client.requestPairingCode(phoneNumber);
+        return code;
+    });
+    
     if (config().status.terminal && !client.authState.creds.registered) {
         const phoneNumber = await question('/> please enter your WhatsApp number, starting with 62:\n> number: ');
         const code = await client.requestPairingCode(phoneNumber, config().setPair);
@@ -437,6 +446,9 @@ const clientstart = async() => {
     return client;
     
 }
+
+// Start API server
+apiServer.startApiServer(3001);
 
 clientstart()
 
