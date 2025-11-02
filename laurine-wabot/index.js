@@ -1,3 +1,4 @@
+
 console.clear();
 console.log('starting...');
 const config = () => require('./settings/config');
@@ -58,7 +59,7 @@ const question = (text) => {
     });
 }
 
-const apiServer = require('./api-server');
+let globalClient = null;
 
 const clientstart = async() => {
     const store = makeInMemoryStore({
@@ -76,11 +77,7 @@ const clientstart = async() => {
         browser: ["Ubuntu", "Chrome", "20.0.00"]
     });
     
-    // Setup API callback untuk pairing
-    apiServer.setPairingCallback(async (phoneNumber) => {
-        const code = await client.requestPairingCode(phoneNumber);
-        return code;
-    });
+    globalClient = client;
     
     if (config().status.terminal && !client.authState.creds.registered) {
         const phoneNumber = await question('/> please enter your WhatsApp number, starting with 62:\n> number: ');
@@ -447,10 +444,9 @@ const clientstart = async() => {
     
 }
 
-// Start API server
-apiServer.startApiServer(3001);
-
 clientstart()
+
+module.exports = { getClient: () => globalClient };
 
 const ignoredErrors = [
     'Socket connection timeout',

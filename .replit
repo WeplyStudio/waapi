@@ -7,3 +7,19 @@ channel = "stable-24_05"
 
 [agent]
 expertMode = true
+
+[workflows]
+runButton = "Start Bot & Dashboard"
+
+[[workflows.workflow]]
+name = "Start Bot & Dashboard"
+author = 39688276
+mode = "parallel"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd laurine-wabot && node index.js"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd dashboard && npm run dev"
