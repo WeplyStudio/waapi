@@ -477,14 +477,7 @@ owner command:
                 if (!isCmd && m.message && !m.key.fromMe && !isBot && config.status.botActive) {
                     const autoReplyText = `Halo ${pushname}! 👋
 
-Saya sedang sibuk dan agak malas membuka WhatsApp, jadi menggunakan bot untuk membalas pesan.
-
-⚠️ *PERHATIAN:*
-• Mohon *bersabar* menunggu balasan saya
-• Jangan *SPAM* pesan
-• Jangan *TELEPON* saya
-
-Jika melanggar aturan di atas, nomor kamu akan *DIBLOKIR* otomatis! 🚫`;
+Yoww! Kebetulan gw agak males buka whatsapp, tapi tenang aja, ntar gw bakal cek wa dan bakal bales chat u secepatnya... byee... btw jangan spam.. gw blokir juga lu yee...`;
 
                     await client.sendMessage(m.chat, {
                         text: autoReplyText,

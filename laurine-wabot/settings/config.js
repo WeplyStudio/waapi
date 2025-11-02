@@ -9,7 +9,7 @@ const config = {
     status: {
         public: true,
         terminal: true,
-        reactsw: false,
+        reactsw: true,
         botActive: true,
         typingEffect: false
     },
