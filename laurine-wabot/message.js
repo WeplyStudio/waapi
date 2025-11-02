@@ -169,7 +169,98 @@ module.exports = client = async (client, m, chatUpdate, store) => {
         
         if (!pluginsDisable) return;  
 
+        // Check if sender is owner (bot number itself)
+        const isOwner = senderNumber === botNumber.split('@')[0];
+        
+        // Check if bot is active (owner can still use commands)
+        if (!config.status.botActive && !isOwner && isCmd) {
+            return; // Ignore commands if bot is off and user is not owner
+        }
+        
+        // Typing effect before responding
+        if (config.status.typingEffect && isCmd) {
+            await client.sendPresenceUpdate('composing', m.chat);
+            await sleep(1500);
+            await client.sendPresenceUpdate('paused', m.chat);
+        }
+
         switch (command) {
+            case "boton":
+            case "botoff": {
+                if (!isOwner) return reply("⚠️ Command ini hanya untuk owner bot!");
+                
+                const newStatus = command === "boton";
+                config.status.botActive = newStatus;
+                
+                await reply(`✅ Bot berhasil di${newStatus ? "aktifkan" : "nonaktifkan"}!`);
+            }
+            break;
+            
+            case "typingon":
+            case "typingoff": {
+                if (!isOwner) return reply("⚠️ Command ini hanya untuk owner bot!");
+                
+                const newStatus = command === "typingon";
+                config.status.typingEffect = newStatus;
+                
+                await reply(`✅ Typing effect berhasil di${newStatus ? "aktifkan" : "nonaktifkan"}!`);
+            }
+            break;
+            
+            case "statusbot": {
+                if (!isOwner) return reply("⚠️ Command ini hanya untuk owner bot!");
+                
+                const statusText = `
+╭─── *BOT STATUS* ───
+│ 
+│ • Bot Active: ${config.status.botActive ? "✅ ON" : "❌ OFF"}
+│ • Public Mode: ${config.status.public ? "✅ ON" : "❌ OFF"}
+│ • Typing Effect: ${config.status.typingEffect ? "✅ ON" : "❌ OFF"}
+│ • React Story: ${config.status.reactsw ? "✅ ON" : "❌ OFF"}
+│ • Terminal Pairing: ${config.status.terminal ? "✅ ON" : "❌ OFF"}
+│ 
+╰──────────────────`;
+                
+                await reply(statusText);
+            }
+            break;
+            
+            case "broadcast":
+            case "bc": {
+                if (!isOwner) return reply("⚠️ Command ini hanya untuk owner bot!");
+                if (!text) return reply(`*ex:* ${prefix + command} <pesan>`);
+                
+                const chats = store.chats.all().filter(v => v.id.endsWith('.net') || v.id.endsWith('@g.us'));
+                let successCount = 0;
+                let failCount = 0;
+                
+                await reply(`📢 Memulai broadcast ke ${chats.length} chat...`);
+                
+                for (let chat of chats) {
+                    try {
+                        await client.sendMessage(chat.id, {
+                            text: `╭─── *BROADCAST MESSAGE* ───\n│\n│ ${text}\n│\n╰─────────────────────`,
+                            contextInfo: {
+                                externalAdReply: {
+                                    title: "Broadcast from Owner",
+                                    body: config.settings.title,
+                                    thumbnailUrl: config.thumbUrl,
+                                    sourceUrl: config.socialMedia.Telegram,
+                                    renderLargerThumbnail: false,
+                                }
+                            }
+                        });
+                        successCount++;
+                        await sleep(1500); // Delay untuk menghindari spam
+                    } catch (err) {
+                        failCount++;
+                    }
+                }
+                
+                await reply(`✅ Broadcast selesai!\n\n• Berhasil: ${successCount}\n• Gagal: ${failCount}`);
+            }
+            break;
+            
             case "menu":{
                 const totalMem = os.totalmem();
                 const freeMem = os.freemem();
@@ -190,7 +281,13 @@ command:
  ▢ ${prefix}csesi
  ▢ ${prefix}exec
  ▢ ${prefix}eval
- ▢ ${prefix}mesinfo`
+ ▢ ${prefix}mesinfo
+
+owner command:
+ ▢ ${prefix}boton / ${prefix}botoff
+ ▢ ${prefix}typingon / ${prefix}typingoff
+ ▢ ${prefix}statusbot
+ ▢ ${prefix}broadcast <pesan>`
                     await client.sendMessage(m.chat, {
                         interactiveMessage: {
                             title: menu,
@@ -377,7 +474,7 @@ command:
             default:
                 // Auto-reply semua pesan dengan quoteSticker dan 2 URL button
                 // Tambahkan kondisi untuk tidak membalas pesan dari bot sendiri
-                if (!isCmd && m.message && !m.key.fromMe && !isBot) {
+                if (!isCmd && m.message && !m.key.fromMe && !isBot && config.status.botActive) {
                     const autoReplyText = `Halo ${pushname}! 👋
 
 Saya sedang sibuk dan agak malas membuka WhatsApp, jadi menggunakan bot untuk membalas pesan.

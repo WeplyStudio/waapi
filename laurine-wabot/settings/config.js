@@ -9,7 +9,9 @@ const config = {
     status: {
         public: true,
         terminal: true,
-        reactsw: false
+        reactsw: false,
+        botActive: true,
+        typingEffect: false
     },
     message: {
         owner: "no, this is for owners only",
