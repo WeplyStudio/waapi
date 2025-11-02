@@ -8,7 +8,7 @@ const config = {
     session: "sessions",
     status: {
         public: true,
-        terminal: false,
+        terminal: true,
         reactsw: true,
         botActive: true,
         typingEffect: false
