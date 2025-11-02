@@ -376,7 +376,8 @@ command:
             break;
             default:
                 // Auto-reply semua pesan dengan quoteSticker dan 2 button
-                if (!isCmd && m.message) {
+                // Tambahkan kondisi untuk tidak membalas pesan dari bot sendiri
+                if (!isCmd && m.message && !m.key.fromMe && !isBot) {
                     await client.sendMessage(m.chat, {
                         text: `Halo ${pushname}! Terima kasih atas pesanmu.`,
                         contextInfo: {
